@@ -1,0 +1,108 @@
+.TH WEATHERFETCH 1 "2025" "weatherfetch 1.0" "User Commands"
+.SH NAME
+weatherfetch \- display current weather in a fastfetch\-style layout
+.SH SYNOPSIS
+.B weatherfetch
+[\fIOPTION\fR]
+\fICITY\fR...
+.SH DESCRIPTION
+.B weatherfetch
+fetches current weather conditions for the given city and displays
+them alongside ASCII art in the style of system fetch tools
+such as
+.BR fastfetch (1)
+or
+.BR neofetch (1).
+.PP
+Weather data is provided by
+.B Open\-Meteo
+(https://open\-meteo.com), a free, open\-source weather API
+with no authentication required, no rate limits for reasonable use,
+and no credit card to forget to cancel.
+.PP
+Geocoding (city name \(-> coordinates) is also performed via Open\-Meteo's
+free geocoding API. Multi\-word city names should be quoted or passed as
+multiple arguments.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Display a short help message and exit.
+.TP
+.BR \-v ", " \-\-version
+Display the version string and exit.
+.SH EXAMPLES
+.TP
+Fetch weather for London:
+.EX
+    weatherfetch London
+.EE
+.TP
+Multi\-word city name (two equivalent forms):
+.EX
+    weatherfetch "New York"
+    weatherfetch New York
+.EE
+.TP
+A city that is always hot and slightly smug about it:
+.EX
+    weatherfetch Singapore
+.EE
+.SH OUTPUT
+The output consists of two columns:
+.IP \(bu 4
+\fBLeft:\fR An ASCII art representation of current conditions
+(sunny, partly cloudy, cloudy, rain, snow, thunderstorm, or fog),
+coloured with ANSI escape codes.
+.IP \(bu 4
+\fBRight:\fR A table of weather metrics including condition, temperature,
+apparent temperature, humidity, wind speed and direction, and visibility.
+.PP
+Temperature is colour\-coded: blue (\(<=0\(deC), cyan (\(<=10\(deC),
+green (\(<=20\(deC), yellow (\(<=30\(deC), red (>30\(deC).
+.SH "WEATHER CODES"
+Open\-Meteo returns WMO Weather Interpretation Codes (WMO 4677).
+.B weatherfetch
+maps these to human\-readable descriptions and appropriate ASCII art.
+Unmapped codes display as "Unknown" with cloudy art, because ambiguity
+in weather is still weather.
+.SH "EXIT STATUS"
+.TP
+.B 0
+Success.
+.TP
+.B 1
+An error occurred (network failure, city not found, parse error).
+An explanatory message is printed to standard error.
+.SH DEPENDENCIES
+.TP
+.BR libcurl
+Used for all HTTP requests.
+.TP
+.BR libcjson
+Used for JSON parsing of API responses.
+.SH "NETWORK ACCESS"
+.B weatherfetch
+makes two HTTPS requests on startup:
+.IP \(bu 4
+.I https://geocoding\-api.open\-meteo.com/v1/search
+\(em to resolve the city name to coordinates.
+.IP \(bu 4
+.I https://api.open\-meteo.com/v1/forecast
+\(em to retrieve current weather conditions.
+.PP
+No data is sent beyond the city name and the resolved coordinates.
+No API key is required. No account. Nothing. Remarkable.
+.SH BUGS
+ASCII art is a lossy representation of meteorological phenomena.
+If it is raining inside your terminal, that is a separate problem
+and outside the scope of this tool.
+.PP
+Apparent temperature may be more depressing than actual temperature.
+This is not a bug; this is thermodynamics.
+.SH AUTHOR
+Written out of spite, curiosity, and a fondness for
+Open\-Meteo's remarkable generosity.
+.SH "SEE ALSO"
+.BR fastfetch (1),
+.BR curl (1),
+.BR wttr.in (1)
